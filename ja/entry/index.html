@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>国内チームエントリー｜Sakura Dragon Cup 2027</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="../../en/entry/entry.css">
+<style>h1{font-size:clamp(28px,4vw,46px);letter-spacing:0;line-height:1.35}.intro .notice,.card p,.field label{line-height:1.8}.card p{font-size:14px}dd{overflow-wrap:anywhere;white-space:pre-wrap}input,textarea,select{font-size:16px}.secondary{margin-top:14px}.primary{margin-top:16px}#status{color:#84304f}.layout>*{min-width:0}h2{font-size:22px}.check{align-items:flex-start}footer{flex-wrap:wrap}</style>
+<script defer src="entry.js"></script></head><body>
+<header><div class="header-inner"><a href="../"><img class="logo" src="../../assets/brand/sakura_dragon_logo.webp" alt="Sakura Dragon Cup"></a><a class="back" href="../">大会トップへ戻る</a></div></header>
+<main class="layout"><aside class="intro"><p class="eyebrow">SAKURA DRAGON CUP 2027</p><div class="accent"></div>
+<h1>国内チーム<br>エントリー</h1>
+<p class="lead">2027年4月11日（日）<br>大阪府立漕艇センター</p>
+<div class="notice"><strong>参加費 ／ 1チーム・1カテゴリー</strong><br>早割　48,000円（1月31日まで）<br>通常　60,000円（2月1日〜2月28日）<br>2027年・日本時間の申込受付日で判定します。</div>
+<p>複数カテゴリーに参加する場合は、カテゴリーごとにお申し込みください。</p>
+<a href="../#race" target="_blank" rel="noopener">出場条件を確認する ↗</a></aside>
+<section class="card"><p class="steps" id="steps">01　入力　／　02　確認　／　03　受付完了</p>
+<p id="status" role="status">受付状況を確認しています…</p><noscript>JavaScriptを有効にしてください。</noscript>
+<form id="form" hidden method="post" action="submit.php">
+<h2>チーム情報</h2><p>備考以外はすべて必須です。</p>
+<div class="field"><label for="category">出場カテゴリー</label><select name="category" id="category" required><option value="">選択してください</option><option value="open">太閤天下杯（オープン）</option><option value="women">羽衣天女杯（女子）</option><option value="senior">福恵比寿杯（シニアB・漕手全員50歳以上）</option></select></div>
+<div class="field"><label for="team">チーム名</label><input required type="text" id="team" name="team" maxlength="254" autocomplete="organization"></div>
+<div class="field"><label for="representative">代表者氏名</label><input required type="text" id="representative" name="representative" maxlength="254" autocomplete="name"></div>
+<div class="field"><label for="contact">連絡先メールアドレス</label><input required type="email" id="contact" name="contact" maxlength="254" autocomplete="email"></div>
+<div class="field"><label for="hotel">公式ホテルの利用希望</label><select required name="hotel" id="hotel"><option value="">選択してください</option><option value="yes">希望する</option><option value="no">希望しない</option><option value="undecided">未定</option></select></div>
+<div class="field"><label for="steerer">主催者による舵取りの手配</label><select required name="steerer" id="steerer"><option value="">選択してください</option><option value="yes">希望する</option><option value="no">チームで手配する</option><option value="undecided">未定</option></select></div>
+<div class="field"><label for="notes">備考（任意）</label><textarea name="notes" id="notes" maxlength="2000"></textarea></div>
+<input class="hp" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
+<h2>お支払い</h2><p>受付後に事務局から振込先をメールでご案内します。銀行振込による入金確認をもって正式エントリーとなります。</p>
+<label class="check"><input type="checkbox" name="ack" required>出場条件・参加費・支払方法を確認し、申込情報を大会運営と連絡に使用することに同意します。</label>
+<button class="primary">入力内容を確認する →</button></form>
+<section hidden id="review" tabindex="-1"><h2>お申し込み内容の確認</h2><dl id="summary"></dl><p>送信時点の参加費が適用されます。振込先は事務局からメールでご案内します。</p>
+<button id="send" class="primary">エントリーを申し込む</button><button class="secondary" id="edit">入力内容を修正する</button></section>
+<section hidden id="receipt" tabindex="-1"><h2>お申し込みを受け付けました</h2><p>受付番号</p><p class="receipt" id="number"></p><p id="date"></p><dl id="copy"></dl>
+<p>この画面を保存してください。事務局からメールで振込先をご案内します。入金確認後に正式エントリーとなります。</p>
+<button class="primary" id="print">受付控えを印刷・PDF保存</button><button class="secondary" id="again">別のカテゴリーに申し込む</button></section>
+<p><a href="../../contact/" target="_blank" rel="noopener">事務局に問い合わせる ↗</a></p></section></main></body></html>
