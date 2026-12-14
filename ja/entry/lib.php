@@ -82,7 +82,7 @@ function entry_receipt(array $row): array {
 
 function entry_validate(array $data): array {
     $out = [];
-    foreach (['category','team','representative','contact','hotel','steerer','notes'] as $key) {
+    foreach (['category','team','representative','contact','steerer','notes'] as $key) {
         $value = $data[$key] ?? (in_array($key, ['notes','backup_contact'], true) ? '' : null);
         if (!is_string($value) || !preg_match('//u', $value)) throw new InvalidArgumentException('必須項目を入力してください。');
         $out[$key] = trim(str_replace("\r\n", "\n", $value));
@@ -91,7 +91,7 @@ function entry_validate(array $data): array {
         if ($key !== 'notes' && preg_match('/[\r\n]/', $out[$key])) throw new InvalidArgumentException('備考以外では改行できません。');
     }
     foreach (['team','representative','contact'] as $key) if ($out[$key] === '') throw new InvalidArgumentException('必須項目を入力してください。');
-    $options = ['category'=>['open','women','senior'],'hotel'=>['yes','no','undecided'],'steerer'=>['yes','no','undecided']];
+    $options = ['category'=>['open','women','senior'],'steerer'=>['yes','no','undecided']];
     foreach ($options as $key=>$allowed) if (!in_array($out[$key], $allowed, true)) throw new InvalidArgumentException('選択項目をご確認ください。');
     if (!filter_var($out['contact'], FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('メールアドレスをご確認ください。');
     foreach (['team','representative'] as $field) {
@@ -102,12 +102,18 @@ function entry_validate(array $data): array {
     return $out;
 }
 
+function entry_replay(array $row, array $clean): array {
+    $saved = json_decode($row['payload'], true, 512, JSON_THROW_ON_ERROR);
+    unset($saved['hotel']); // Older receipts included the hotel preference.
+    if ($saved !== $clean) throw new LogicException('受付済みです。再読み込みして控えをご確認ください。');
+    return ['row'=>$row,'created'=>false];
+}
+
 function entry_save(PDO $db, string $key, string $owner, array $clean, DateTimeImmutable $now): array {
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     $old = entry_find($db, $key, $owner);
     if ($old) {
-        if ($old['payload'] !== $json) throw new LogicException('受付済みです。再読み込みして控えをご確認ください。');
-        return ['row'=>$old,'created'=>false];
+        return entry_replay($old, $clean);
     }
     $terms = entry_terms($now);
     if (!$terms['in_period']) throw new DomainException('Applications are not currently open.');
@@ -119,8 +125,7 @@ function entry_save(PDO $db, string $key, string $owner, array $clean, DateTimeI
     } catch (PDOException $e) {
         $old = entry_find($db, $key, $owner);
         if (!$old) throw $e;
-        if ($old['payload'] !== $json) throw new LogicException('This submission was already saved with different details.');
-        return ['row'=>$old,'created'=>false];
+        return entry_replay($old, $clean);
     }
     return ['row'=>$row,'created'=>true];
 }

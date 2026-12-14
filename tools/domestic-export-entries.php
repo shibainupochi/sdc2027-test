@@ -7,7 +7,7 @@ try {
     $db = entry_db($cfg['storage_dir']);
     $list = in_array('--list', $argv, true);
     $out = fopen('php://stdout', 'w');
-    $keys = ['category','team','representative','contact','hotel','steerer','notes'];
+    $keys = ['category','team','representative','contact','steerer','notes'];
     $columns = ['receipt','submitted_JST','fee_JPY','notification_accepted','notification_attempts'];
     if (!$list) fputcsv($out, array_merge($columns, $keys), ',', '"', '');
     foreach ($db->query('SELECT * FROM entries ORDER BY submitted,receipt') as $row) {

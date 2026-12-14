@@ -9,18 +9,27 @@ await p.route('**/*',r=>{
  const u=new URL(r.request().url()),path=u.pathname;
  if(path.endsWith('submit.php')){
  if(r.request().method()==='POST'){
- const data=r.request().postDataJSON();assert.equal(data.expectedFee,fee);
+ const data=r.request().postDataJSON();assert.equal(data.expectedFee,fee);assert(!('hotel' in data));
  saved={application:data,submitted:'2026-12-15T11:00:00+09:00',receipt:'SDC27-0123456789ABCDEF',fee};
  return r.fulfill({json:saved});}
  return r.fulfill({json:{saved,open:true,fee,key:'key',token:'token'}});}
  const file='.'+path+(path.endsWith('/')?'index.html':'');
  return fs.existsSync(file)?r.fulfill({path:file}):r.abort();
 });
-await p.goto('https://example.test/ja/');
+for(const [path,buttonCount] of [['news.html',1],['',3]]){
+ await p.goto('https://example.test/ja/'+path);
+ assert.equal(await p.getByRole('link',{name:'チーム登録',exact:true,includeHidden:true}).count(),buttonCount);
+ const rows=p.locator('.news-item');
+ assert.equal(await rows.first().locator('time').getAttribute('datetime'),'2026-12-14');
+ const columns=await rows.evaluateAll(items=>items.map(item=>
+  [item.querySelector('time'),item.querySelector('time + span')].map(cell=>cell.getBoundingClientRect().left)));
+ assert.deepEqual(columns[0],columns[1],`NEWS column alignment at ${width}px`);
+}
 assert.equal(await p.locator('a[href="./entry/"]').count(),4);
 await p.locator('.hero a').click({timeout:3000});
 await p.selectOption('#category','senior');await p.fill('#team','大阪TEST');await p.fill('#representative','試験 太郎');await p.fill('#contact','test@example.org');
-await p.selectOption('#hotel','no');await p.selectOption('#steerer','undecided');await p.check('[name=ack]');
+assert.equal(await p.locator('#hotel').count(),0);
+await p.selectOption('#steerer','undecided');await p.check('[name=ack]');
 for(const id of ['form','review','receipt']){
  if(id==='review') await p.click('form button');
  if(id==='receipt') await p.click('#send');
