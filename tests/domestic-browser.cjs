@@ -34,6 +34,14 @@ for(const id of ['form','review','receipt']){
  if(id==='review') await p.click('form button');
  if(id==='receipt') await p.click('#send');
  await p.waitForSelector('#'+id,{timeout:3000});
+ if(id==='form'){
+  assert((await p.innerText('.card')).trimStart().startsWith('チーム情報'));
+  assert(!/48,000|60,000/.test(await p.innerText('.card')));
+  const rates=await p.innerText('.intro .notice');
+  assert(rates.includes('48,000円') && rates.includes('60,000円'));
+ }else{
+  assert((await p.innerText('#'+id)).includes(fee.toLocaleString('ja-JP')+'円'));
+ }
  const contentWidth=await p.evaluate(()=>document.documentElement.scrollWidth);
  assert(contentWidth<=width,`${id} overflows at ${width}px (${contentWidth}px)`);
 }

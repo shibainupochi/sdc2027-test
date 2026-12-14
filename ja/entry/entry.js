@@ -6,7 +6,7 @@ let key, token, fee, payload;
 function info(text) { el('status').textContent = text; }
 function show(id) {
   for(const name of ['form','review','receipt']) el(name).hidden = name !== id;
-  el('status').scrollIntoView({block:'center'});
+  el(id).scrollIntoView({block:'center'});
   el(id).focus({preventScroll:true});
 }
 function details(id, data, cost) {
@@ -28,7 +28,7 @@ function receipt(data) {
   details('copy',data.application,data.fee);
   el('number').textContent=data.receipt;
   el('date').textContent='受付日時（日本時間） '+data.submitted.slice(0,19).replace('T',' ');
-  info('03　受付完了'); show('receipt');
+  info(''); show('receipt');
 }
 async function request(path, options={}) {
   const result=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(30000),...options});
@@ -46,7 +46,7 @@ async function start() {
     ({key,token,fee}=data);
     if(!token||!key||![48000,60000].includes(fee)) throw Error();
     try {sessionStorage.setItem(storage,key);} catch {}
-    info('現在の参加費　'+fee.toLocaleString('ja-JP')+'円');
+    info('');
     form.hidden=false;
   } catch(e) {
     info(e.status===403?'セッションが切れました。送信済みの方は再申込前に事務局へご確認ください。未送信の方は新しいブラウザウィンドウからお試しください。':'受付状況を確認できません。ページを再読み込みしてください。送信後の場合は再申込前に事務局へご確認ください。');
@@ -60,9 +60,9 @@ form.onsubmit=event=>{
     payload[k]=payload[k].trim();
     if(!payload[k]) {info('必須項目を入力してください。');el(k).focus();return;}
   }
-  details('summary',payload,fee);info('02　内容確認');show('review');
+  details('summary',payload,fee);info('');show('review');
 };
-edit.onclick=()=>{info('01　入力');show('form');};
+edit.onclick=()=>{info('');show('form');};
 send.onclick=async()=>{
   if(send.disabled) return;
   send.disabled=edit.disabled=true;info('送信しています…');
